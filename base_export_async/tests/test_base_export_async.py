@@ -2,7 +2,6 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
 import json
-from unittest import mock
 from unittest.mock import patch
 
 import freezegun
@@ -28,7 +27,7 @@ data_csv = {
 }
 
 data_xls = {
-    "data": """{"format": "xls", "model": "res.partner",
+    "data": """{"format": "xlsx", "model": "res.partner",
             "fields": [{"name": "id", "label": "External ID"},
                     {"name": "display_name", "label": "Display Name"},
                     {"name": "email", "label": "Email"},
@@ -47,10 +46,12 @@ class TestBaseExportAsync(common.TransactionCase):
         super().setUp()
         self.delay_export_obj = self.env["delay.export"]
         self.job_obj = self.env["queue.job"]
-        with patch("odoo.http._request_stack") as mock_request_stack:
-            mock_request = mock.Mock(env=self.env)
-            mock_request_stack.push(mock_request)
-            self.addCleanup(mock_request_stack.pop)
+        self.env.user.email = "base_export_async@example.com"
+
+    def _params(self, data):
+        params = json.loads(data.get("data"))
+        params["user_ids"] = [self.env.user.id]
+        return params
 
     def test_delay_export(self):
         """Check that the call create a new JOB"""
@@ -61,7 +62,7 @@ class TestBaseExportAsync(common.TransactionCase):
 
     def test_export_csv(self):
         """Check that the export generate an attachment and email"""
-        params = json.loads(data_csv.get("data"))
+        params = self._params(data_csv)
         mails = self.env["mail.mail"].search([])
         attachments = self.env["ir.attachment"].search([])
         self.delay_export_obj.export(params)
@@ -69,10 +70,25 @@ class TestBaseExportAsync(common.TransactionCase):
         new_attachment = self.env["ir.attachment"].search([]) - attachments
         self.assertEqual(len(new_mail), 1)
         self.assertEqual(new_attachment.name, "res.partner.csv")
+        # The attachment is accessible from any session thanks to the token
+        self.assertTrue(new_attachment.access_token)
+        self.assertIn("&amp;access_token=", new_mail.body)
+        export_record = self.env["delay.export"].browse(new_attachment.res_id)
+        self.assertEqual(export_record.model_description, "Contact")
+
+    def test_export_default_user(self):
+        """The current user receives the export when no user_ids are given"""
+        params = json.loads(data_csv["data"])
+        params.pop("user_ids")
+        mails = self.env["mail.mail"].search([])
+        self.delay_export_obj.export(params)
+        new_mail = self.env["mail.mail"].search([]) - mails
+        self.assertEqual(len(new_mail), 1)
+        self.assertEqual(new_mail.recipient_ids, self.env.user.partner_id)
 
     def test_export_xls(self):
         """Check that the export generate an attachment and email"""
-        params = json.loads(data_xls.get("data"))
+        params = self._params(data_xls)
         mails = self.env["mail.mail"].search([])
         attachments = self.env["ir.attachment"].search([])
         with patch.object(ExcelExport, "from_data", return_value=b"\x41\x42\x43\x44"):
@@ -80,11 +96,20 @@ class TestBaseExportAsync(common.TransactionCase):
         new_mail = self.env["mail.mail"].search([]) - mails
         new_attachment = self.env["ir.attachment"].search([]) - attachments
         self.assertEqual(len(new_mail), 1)
-        self.assertEqual(new_attachment.name, "res.partner.xls")
+        self.assertEqual(new_attachment.name, "res.partner.xlsx")
 
     def test_cron_delete(self):
         """Check that cron delete attachment after TTL"""
-        params = json.loads(data_csv.get("data"))
+        other_user = self.env["res.users"].create(
+            {
+                "login": "base_export_async_other_user",
+                "name": "base_export_async_other_user",
+                "email": "base_export_async_other@example.com",
+                "group_ids": [(6, 0, self.env.ref("base.group_user").ids)],
+            }
+        )
+        params = self._params(data_csv)
+        params["user_ids"] = other_user.ids
         attachments = self.env["ir.attachment"].search([])
         self.delay_export_obj.export(params)
         new_attachment = self.env["ir.attachment"].search([]) - attachments
@@ -96,7 +121,8 @@ class TestBaseExportAsync(common.TransactionCase):
         with freezegun.freeze_time(date_past_ttl):
             self.delay_export_obj.cron_delete()
 
-        # The attachment must be deleted
+        # The attachment must be deleted, even if the export belongs to
+        # another user than the one running the cron.
         self.assertFalse(new_attachment.exists())
 
     def test_portal_export(self):
@@ -105,10 +131,11 @@ class TestBaseExportAsync(common.TransactionCase):
             {
                 "login": "base_export_async_portal_user",
                 "name": "base_export_async_portal_user",
-                "groups_id": self.env.ref("base.group_portal").ids,
+                "email": "base_export_async_portal@example.com",
+                "group_ids": self.env.ref("base.group_portal").ids,
             }
         )
-        params = json.loads(data_csv.get("data"))
+        params = self._params(data_csv)
         params["user_ids"] = portal_user.ids
         attachments = self.env["ir.attachment"].search([])
         mails = self.env["mail.mail"].search([])
