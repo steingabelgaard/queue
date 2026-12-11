@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 12.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "PO-Revision-Date: 2024-04-04 11:38+0000\n"
 "Last-Translator: mymage <stefano.consolaro@mymage.it>\n"
@@ -26,25 +26,19 @@ msgstr "(Verrà inviata l'esportazione vie e-mail)"
 #. module: base_export_async
 #: model:mail.template,body_html:base_export_async.delay_export_mail_template
 msgid ""
-"<p>Your export is available <a t-attf-href=\"{{ object.url }}\" target="
-"\"_blank\">here</a>.</p>\n"
-"            <p>It will be automatically deleted the <t t-out=\"object."
-"expiration_date\"></t>.</p>\n"
+"<p>Your export is available <a t-attf-href=\"{{ object.url }}\" target=\"_blank\">here</a>.</p>\n"
+"            <p>It will be automatically deleted the <t t-out=\"object.expiration_date\"></t>.</p>\n"
 "            <br>\n"
 "            <p>\n"
-"                <span style=\"color: #808080;\">This is an automated message "
-"please do not reply.</span>\n"
+"                <span style=\"color: #808080;\">This is an automated message please do not reply.</span>\n"
 "            </p>\n"
 "        "
 msgstr ""
-"<p>L'esportazione è disponibile <a t-attf-href=\"{{ object.url }}\" target="
-"\"_blank\">qui</a>.</p>\n"
-"            <p>Verrà cancellata automaticamente il <t t-out=\"object."
-"expiration_date\"></t>.</p>\n"
+"<p>L'esportazione è disponibile <a t-attf-href=\"{{ object.url }}\" target=\"_blank\">qui</a>.</p>\n"
+"            <p>Verrà cancellata automaticamente il <t t-out=\"object.expiration_date\"></t>.</p>\n"
 "            <br>\n"
 "            <p>\n"
-"                <span style=\"color: #808080;\">Questo è un messaggio "
-"atomatico, non rispondere.</span>\n"
+"                <span style=\"color: #808080;\">Questo è un messaggio atomatico, non rispondere.</span>\n"
 "            </p>\n"
 "        "
 
@@ -94,11 +88,12 @@ msgstr "Data di scadenza"
 #. module: base_export_async
 #: model:mail.template,subject:base_export_async.delay_export_mail_template
 msgid "Export {{ object.model_description }} {{ datetime.date.today() }}"
-msgstr "Esportazione {{ object.model_description }} {{ datetime.date.today() }}"
+msgstr ""
+"Esportazione {{ object.model_description }} {{ datetime.date.today() }}"
 
 #. module: base_export_async
 #. odoo-javascript
-#: code:addons/base_export_async/static/src/js/list_controller.esm.js:0
+#: code:addons/base_export_async/static/src/js/data_export.esm.js:0
 #, python-format
 msgid "External ID"
 msgstr "ID esterno"
@@ -106,7 +101,7 @@ msgstr "ID esterno"
 #. module: base_export_async
 #: model:ir.model.fields,field_description:base_export_async.field_delay_export__id
 msgid "ID"
-msgstr "ID"
+msgstr ""
 
 #. module: base_export_async
 #: model:ir.model.fields,field_description:base_export_async.field_delay_export____last_update
@@ -154,7 +149,7 @@ msgstr "Bisogna impostare una e-mail nel proprio utente."
 
 #. module: base_export_async
 #. odoo-javascript
-#: code:addons/base_export_async/static/src/js/list_controller.esm.js:0
+#: code:addons/base_export_async/static/src/js/data_export.esm.js:0
 #, python-format
 msgid "You will receive the export file by email as soon as it is finished."
 msgstr "Verrà inviato via e-mail il file esportazione appena sarà completato."

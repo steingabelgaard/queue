@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 12.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "PO-Revision-Date: 2019-07-25 17:43+0000\n"
 "Last-Translator: 黎伟杰 <674416404@qq.com>\n"
@@ -26,14 +26,11 @@ msgstr "(您将通过电子邮件收到导出)"
 #. module: base_export_async
 #: model:mail.template,body_html:base_export_async.delay_export_mail_template
 msgid ""
-"<p>Your export is available <a t-attf-href=\"{{ object.url }}\" target="
-"\"_blank\">here</a>.</p>\n"
-"            <p>It will be automatically deleted the <t t-out=\"object."
-"expiration_date\"></t>.</p>\n"
+"<p>Your export is available <a t-attf-href=\"{{ object.url }}\" target=\"_blank\">here</a>.</p>\n"
+"            <p>It will be automatically deleted the <t t-out=\"object.expiration_date\"></t>.</p>\n"
 "            <br>\n"
 "            <p>\n"
-"                <span style=\"color: #808080;\">This is an automated message "
-"please do not reply.</span>\n"
+"                <span style=\"color: #808080;\">This is an automated message please do not reply.</span>\n"
 "            </p>\n"
 "        "
 msgstr ""
@@ -89,7 +86,7 @@ msgstr ""
 
 #. module: base_export_async
 #. odoo-javascript
-#: code:addons/base_export_async/static/src/js/list_controller.esm.js:0
+#: code:addons/base_export_async/static/src/js/data_export.esm.js:0
 #, python-format
 msgid "External ID"
 msgstr "外部ID"
@@ -97,7 +94,7 @@ msgstr "外部ID"
 #. module: base_export_async
 #: model:ir.model.fields,field_description:base_export_async.field_delay_export__id
 msgid "ID"
-msgstr "ID"
+msgstr ""
 
 #. module: base_export_async
 #: model:ir.model.fields,field_description:base_export_async.field_delay_export____last_update
@@ -145,14 +142,10 @@ msgstr "您必须为您的用户设置电子邮件地址。"
 
 #. module: base_export_async
 #. odoo-javascript
-#: code:addons/base_export_async/static/src/js/list_controller.esm.js:0
+#: code:addons/base_export_async/static/src/js/data_export.esm.js:0
 #, python-format
 msgid "You will receive the export file by email as soon as it is finished."
 msgstr "完成后，您将通过电子邮件收到导出文件。"
-
-#, python-format
-#~ msgid "Please select fields to export..."
-#~ msgstr "请选择要导出的字段..."
 
 #, python-format
 #~ msgid ""
@@ -174,12 +167,16 @@ msgstr "完成后，您将通过电子邮件收到导出文件。"
 #~ "                </span></p>\n"
 #~ "                "
 
+#~ msgid "Allow to delay the export"
+#~ msgstr "允许延迟导出"
+
 #, python-format
 #~ msgid "Export {} {}"
 #~ msgstr "导出{} {}"
 
-#~ msgid "Allow to delay the export"
-#~ msgstr "允许延迟导出"
+#, python-format
+#~ msgid "Please select fields to export..."
+#~ msgstr "请选择要导出的字段..."
 
 #~ msgid "The user doesn't have an email address."
 #~ msgstr "用户没有电子邮件地址。"

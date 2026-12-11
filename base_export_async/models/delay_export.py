@@ -7,9 +7,11 @@ import operator
 
 from dateutil.relativedelta import relativedelta
 
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 from odoo.exceptions import UserError
 from odoo.http import request
+from odoo.tools.constants import PREFETCH_MAX
+from odoo.tools.misc import split_every
 
 from odoo.addons.web.controllers.export import CSVExport, ExcelExport
 
@@ -36,22 +38,24 @@ class DelayExport(models.Model):
         export_format = params.get("format")
 
         items = operator.itemgetter(
-            "model", "fields", "ids", "domain", "import_compat", "context", "user_ids"
+            "model", "fields", "ids", "domain", "import_compat"
         )(params)
-        (model_name, fields_name, ids, domain, import_compat, context, user_ids) = items
+        (model_name, fields_name, ids, domain, import_compat) = items
+        context = params.get("context") or {}
 
         model = self.env[model_name].with_context(
             import_compat=import_compat, **context
         )
-        records = model.browse(ids) or model.search(
-            domain, offset=0, limit=False, order=False
-        )
+        records = model.browse(ids) if ids else model.search(domain)
 
         if not model._is_an_ordinary_table():
             fields_name = [field for field in fields_name if field["name"] != "id"]
 
         field_names = [f["name"] for f in fields_name]
-        import_data = records.export_data(field_names).get("datas", [])
+        import_data = []
+        for batch in split_every(PREFETCH_MAX, records.ids, model.browse):
+            import_data.extend(batch.export_data(field_names).get("datas", []))
+            batch.invalidate_recordset()
 
         if import_compat:
             columns_headers = field_names
@@ -60,12 +64,12 @@ class DelayExport(models.Model):
 
         if export_format == "csv":
             csv = CSVExport()
-            return csv.from_data(field_names, columns_headers, import_data).encode(
+            return csv.from_data(fields_name, columns_headers, import_data).encode(
                 "utf-8"
             )
         else:
-            xls = ExcelExport()
-            return xls.from_data(fields_name, columns_headers, import_data)
+            xlsx = ExcelExport()
+            return xlsx.from_data(fields_name, columns_headers, import_data)
 
     @api.model
     def export(self, params):
@@ -89,11 +93,15 @@ class DelayExport(models.Model):
             request.update_env(user=self.env.user)
         content = self._get_file_content(params)
 
-        items = operator.itemgetter("model", "context", "format", "user_ids")(params)
-        model_name, context, export_format, user_ids = items
-        users = self.env["res.users"].browse(user_ids)
+        items = operator.itemgetter("model", "format")(params)
+        model_name, export_format = items
+        context = params.get("context") or {}
+        users = (
+            self.env["res.users"].browse(params.get("user_ids") or []).exists()
+            or self.env.user
+        )
 
-        export_record = self.sudo().create({"user_ids": [(6, 0, users.ids)]})
+        export_record = self.sudo().create({"user_ids": [Command.set(users.ids)]})
 
         name = f"{model_name}.{export_format}"
         attachment = (
@@ -116,9 +124,8 @@ class DelayExport(models.Model):
             attachment.name,
         )
 
-        if any(user.has_group("base.group_portal") for user in users):
-            attachment.generate_access_token()
-            url += f"&access_token={attachment.access_token}"
+        attachment.generate_access_token()
+        url += f"&access_token={attachment.access_token}"
 
         time_to_live = (
             self.env["ir.config_parameter"].sudo().get_param("attachment.ttl", 7)
@@ -130,7 +137,13 @@ class DelayExport(models.Model):
 
         odoo_bot = self.sudo().env.ref("base.partner_root")
         email_from = odoo_bot.email
-        model_description = self.env[model_name]._description
+        model_description = (
+            self.env["ir.model"]
+            ._get(model_name)
+            .with_context(lang=(context or {}).get("lang"))
+            .name
+            or self.env[model_name]._description
+        )
         export_record.write(
             {
                 "url": url,
@@ -144,7 +157,7 @@ class DelayExport(models.Model):
             email_values={
                 "email_from": email_from,
                 "reply_to": email_from,
-                "recipient_ids": [(6, 0, users.mapped("partner_id").ids)],
+                "recipient_ids": [Command.set(users.mapped("partner_id").ids)],
             },
         )
 
@@ -155,4 +168,6 @@ class DelayExport(models.Model):
         )
         date_today = fields.Date.today()
         date_to_delete = date_today + relativedelta(days=-int(time_to_live))
-        self.search([("create_date", "<=", date_to_delete)]).unlink()
+        # The cron runs as an administrator, while the record rule restricts
+        # records to their owners: bypass it to clean up every user's exports.
+        self.sudo().search([("create_date", "<=", date_to_delete)]).unlink()

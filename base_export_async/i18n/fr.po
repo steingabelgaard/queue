@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 12.0\n"
+"Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
 "PO-Revision-Date: 2024-05-01 15:36+0000\n"
 "Last-Translator: c2cdidier <didier.donze@camptocamp.com>\n"
@@ -26,25 +26,19 @@ msgstr "(Vous recevrez cet export par courriel)"
 #. module: base_export_async
 #: model:mail.template,body_html:base_export_async.delay_export_mail_template
 msgid ""
-"<p>Your export is available <a t-attf-href=\"{{ object.url }}\" target="
-"\"_blank\">here</a>.</p>\n"
-"            <p>It will be automatically deleted the <t t-out=\"object."
-"expiration_date\"></t>.</p>\n"
+"<p>Your export is available <a t-attf-href=\"{{ object.url }}\" target=\"_blank\">here</a>.</p>\n"
+"            <p>It will be automatically deleted the <t t-out=\"object.expiration_date\"></t>.</p>\n"
 "            <br>\n"
 "            <p>\n"
-"                <span style=\"color: #808080;\">This is an automated message "
-"please do not reply.</span>\n"
+"                <span style=\"color: #808080;\">This is an automated message please do not reply.</span>\n"
 "            </p>\n"
 "        "
 msgstr ""
-"<p>Votre export est disponible<a t-attf-href=\"{{ object.url }}\" target="
-"\"_blank\">ici</a>.</p>\n"
-"            <p>Il sera automatiquement supprimé le<t t-out=\"object."
-"expiration_date\"></t>.</p>\n"
+"<p>Votre export est disponible<a t-attf-href=\"{{ object.url }}\" target=\"_blank\">ici</a>.</p>\n"
+"            <p>Il sera automatiquement supprimé le<t t-out=\"object.expiration_date\"></t>.</p>\n"
 "            <br>\n"
 "            <p>\n"
-"                <span style=\"color : #808080 ;\">Ce message est "
-"automatique, merci de ne pas y répondre.</span>\n"
+"                <span style=\"color : #808080 ;\">Ce message est automatique, merci de ne pas y répondre.</span>\n"
 "            </p>\n"
 "        "
 
@@ -94,11 +88,12 @@ msgstr "Date d'expiration"
 #. module: base_export_async
 #: model:mail.template,subject:base_export_async.delay_export_mail_template
 msgid "Export {{ object.model_description }} {{ datetime.date.today() }}"
-msgstr "Exportation {{ object.model_description }} {{ datetime.date.today() }}"
+msgstr ""
+"Exportation {{ object.model_description }} {{ datetime.date.today() }}"
 
 #. module: base_export_async
 #. odoo-javascript
-#: code:addons/base_export_async/static/src/js/list_controller.esm.js:0
+#: code:addons/base_export_async/static/src/js/data_export.esm.js:0
 #, python-format
 msgid "External ID"
 msgstr "Identifiant externe"
@@ -106,7 +101,7 @@ msgstr "Identifiant externe"
 #. module: base_export_async
 #: model:ir.model.fields,field_description:base_export_async.field_delay_export__id
 msgid "ID"
-msgstr "ID"
+msgstr ""
 
 #. module: base_export_async
 #: model:ir.model.fields,field_description:base_export_async.field_delay_export____last_update
@@ -139,7 +134,7 @@ msgstr ""
 #. module: base_export_async
 #: model:ir.model.fields,field_description:base_export_async.field_delay_export__url
 msgid "Url"
-msgstr "Url"
+msgstr ""
 
 #. module: base_export_async
 #: model:ir.model.fields,field_description:base_export_async.field_delay_export__user_ids
@@ -155,14 +150,11 @@ msgstr "Vous devez définir une adresse e-mail pour votre utilisateur."
 
 #. module: base_export_async
 #. odoo-javascript
-#: code:addons/base_export_async/static/src/js/list_controller.esm.js:0
+#: code:addons/base_export_async/static/src/js/data_export.esm.js:0
 #, python-format
 msgid "You will receive the export file by email as soon as it is finished."
-msgstr "Vous recevrez le fichier d'export par courriel dès qu'il sera terminé."
-
-#, python-format
-#~ msgid "Please select fields to export..."
-#~ msgstr "Veuillez choisir les champs à exporter..."
+msgstr ""
+"Vous recevrez le fichier d'export par courriel dès qu'il sera terminé."
 
 #, python-format
 #~ msgid ""
@@ -176,16 +168,18 @@ msgstr "Vous recevrez le fichier d'export par courriel dès qu'il sera terminé.
 #~ "                "
 #~ msgstr ""
 #~ "\n"
-#~ "                <p>Votre export est disponible <a href=\"{}\">ici</a>.</"
-#~ "p>\n"
+#~ "                <p>Votre export est disponible <a href=\"{}\">ici</a>.</p>\n"
 #~ "                 <p>Il sera automatiquement supprimé le {}.</p>\n"
 #~ "                 <p>&nbsp;</p>\n"
 #~ "                 <p><span style=\"color: #808080;\">\n"
-#~ "                 Ceci est un message automatisé, merci de ne pas "
-#~ "répondre.\n"
+#~ "                 Ceci est un message automatisé, merci de ne pas répondre.\n"
 #~ "                 </span></p>\n"
 #~ "                "
 
 #, python-format
 #~ msgid "Export {} {}"
-#~ msgstr "Export {} {}"
+#~ msgstr ""
+
+#, python-format
+#~ msgid "Please select fields to export..."
+#~ msgstr "Veuillez choisir les champs à exporter..."
